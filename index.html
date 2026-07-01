@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Module 1 · Multilayer Perceptrons for Stock Timing | Deep Learning in Finance</title>
+<meta name="description" content="Interactive Module 1: Financial Time-Series Predictability for Stock Timing with Multilayer Perceptrons (MLPs).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Sora:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0c10;
+    --bg-panel:#12151b;
+    --bg-panel-2:#161a21;
+    --border:#242a33;
+    --border-soft:#1b2029;
+    --text:#e7eaee;
+    --text-dim:#8891a0;
+    --text-faint:#5b6373;
+    --teal:#17d9a3;
+    --teal-dim:rgba(23,217,163,.14);
+    --red:#ff5d5d;
+    --red-dim:rgba(255,93,93,.14);
+    --blue:#6f8cff;
+    --blue-dim:rgba(111,140,255,.14);
+    --amber:#f2b632;
+    --amber-dim:rgba(242,182,50,.14);
+    --radius:14px;
+    --shell:860px;
+    --display:'Space Grotesk',sans-serif;
+    --body:'Sora',sans-serif;
+    --mono:'IBM Plex Mono',monospace;
+  }
+
+  *,*::before,*::after{box-sizing:border-box;}
+  html{background:var(--bg);}
+  body{
+    margin:0;
+    background:
+      radial-gradient(circle at 1px 1px, rgba(111,140,255,.08) 1px, transparent 0) 0 0/28px 28px,
+      var(--bg);
+    color:var(--text);
+    font-family:var(--body);
+    font-size:16px;
+    line-height:1.65;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,h4{
+    font-family:var(--display);
+    font-weight:600;
+    line-height:1.2;
+    letter-spacing:-0.01em;
+    margin:0 0 .5em;
+    color:#fff;
+  }
+  p{margin:0 0 1em;color:var(--text-dim);}
+  a{color:inherit;}
+  ul{color:var(--text-dim);}
+  button{font-family:inherit;}
+  ::selection{background:var(--teal-dim);color:var(--teal);}
+
+  /* ---------- layout shells ---------- */
+  .topbar{
+    position:sticky;top:0;z-index:20;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:16px max(20px, calc((100% - var(--shell)) / 2));
+    background:rgba(10,12,16,.82);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--border-soft);
+  }
+  .brand{
+    display:flex;align-items:center;gap:10px;
+    font-family:var(--display);font-weight:600;font-size:.95rem;
+    text-decoration:none;color:var(--text);letter-spacing:.01em;
+  }
+  .brand-mark{
+    width:28px;height:28px;border-radius:8px;
+    display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(135deg,var(--blue),var(--teal));
+    color:#05070a;font-family:var(--mono);font-weight:600;font-size:.95rem;
+  }
+  .topbar-progress{
+    font-family:var(--mono);font-size:.78rem;color:var(--text-faint);
+    border:1px solid var(--border);padding:5px 10px;border-radius:999px;
+  }
+
+  .hero{max-width:var(--shell);margin:0 auto;padding:56px 20px 8px;}
+  .lesson-shell{max-width:var(--shell);margin:0 auto;padding:32px 20px 80px;}
+
+  .eyebrow{
+    font-family:var(--mono);font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;
+    color:var(--teal);margin:0 0 14px;
+  }
+  .hero h1{font-size:clamp(1.7rem,4vw,2.5rem);max-width:22ch;}
+  .hero-sub{font-size:1.02rem;max-width:58ch;}
+
+  .back-link{
+    display:inline-block;text-decoration:none;color:var(--text-faint);
+    font-family:var(--mono);font-size:.82rem;margin-bottom:22px;
+  }
+  .back-link:hover{color:var(--blue);}
+
+  /* ---------- progress bar ---------- */
+  .progress-track{
+    width:100%;height:6px;border-radius:999px;background:var(--bg-panel-2);
+    border:1px solid var(--border-soft);overflow:hidden;margin:22px 0 8px;
+  }
+  .progress-fill{
+    height:100%;border-radius:999px;
+    background:linear-gradient(90deg,var(--blue),var(--teal));
+    transition:width .4s ease;
+  }
+  .progress-label{font-family:var(--mono);font-size:.8rem;color:var(--text-faint);margin:0 0 40px;}
+
+  /* ---------- network / lesson chain (signature element) ---------- */
+  .network{max-width:var(--shell);margin:0 auto;padding:0 20px 64px;display:flex;flex-direction:column;align-items:stretch;}
+  .net-node{display:flex;align-items:center;gap:18px;text-decoration:none;color:inherit;}
+  .net-endpoint{gap:14px;padding:2px 0;}
+  .net-endpoint span{font-family:var(--mono);font-size:.78rem;color:var(--text-faint);letter-spacing:.02em;}
+  .net-dot.io{
+    width:20px;height:20px;border-radius:50%;
+    border:2px solid var(--border);background:var(--bg-panel);
+    flex:none;
+  }
+  .net-dot.io.out{border-color:var(--amber);box-shadow:0 0 10px rgba(242,182,50,.35);}
+  .net-line{position:relative;width:2px;height:34px;margin-left:27px;
+    background:linear-gradient(to bottom,var(--border),var(--blue-dim),var(--border));
+  }
+  .net-pulse{
+    position:absolute;left:50%;top:-4px;transform:translateX(-50%);
+    width:7px;height:7px;border-radius:50%;background:var(--blue);
+    box-shadow:0 0 8px var(--blue);
+    animation:pulseDown 2.6s linear infinite;
+  }
+  @keyframes pulseDown{
+    0%{top:-4px;opacity:0;}
+    12%{opacity:1;}
+    88%{opacity:1;}
+    100%{top:100%;opacity:0;}
+  }
+  @media (prefers-reduced-motion: reduce){ .net-pulse{animation:none;opacity:.55;} }
+
+  .lesson-node{
+    background:var(--bg-panel);border:1px solid var(--border);border-radius:16px;
+    padding:18px;transition:border-color .15s ease, transform .15s ease, box-shadow .15s ease;
+  }
+  .lesson-node:hover{border-color:var(--blue);transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.35);}
+  .net-dot.neuron{
+    width:56px;height:56px;border-radius:50%;flex:none;
+    display:flex;align-items:center;justify-content:center;
+    font-family:var(--mono);font-weight:600;font-size:1rem;
+    border:2px solid var(--blue);color:var(--blue);background:rgba(111,140,255,.06);
+  }
+  .lesson-node.is-complete .net-dot.neuron{
+    border-color:var(--teal);color:#05100c;background:var(--teal);box-shadow:0 0 16px rgba(23,217,163,.4);
+  }
+  .lesson-node-body h3{font-size:1.08rem;margin:2px 0 4px;}
+  .lesson-node-tag{
+    display:block;font-family:var(--mono);font-size:.7rem;letter-spacing:.04em;text-transform:uppercase;
+    color:var(--amber);margin-bottom:4px;
+  }
+  .lesson-node-body p{margin:0;font-size:.88rem;color:var(--text-faint);}
+
+  .site-footer{
+    max-width:var(--shell);margin:0 auto;padding:24px 20px 60px;
+    font-family:var(--mono);font-size:.76rem;color:var(--text-faint);
+    border-top:1px solid var(--border-soft);
+  }
+
+  /* ---------- lesson content typography ---------- */
+  .lesson-content{margin-top:8px;}
+  .lesson-content h2{font-size:1.4rem;margin-top:2.2em;}
+  .lesson-content h2:first-child{margin-top:0;}
+  .lesson-content h3{font-size:1.08rem;margin-top:1.6em;color:var(--text);}
+  .lesson-content p{font-size:1rem;}
+  .lesson-content ul,.lesson-content ol{padding-left:1.2em;margin:0 0 1.2em;}
+  .lesson-content li{margin-bottom:.45em;}
+  .lesson-content strong{color:var(--text);}
+  .lesson-content code{font-family:var(--mono);font-size:.86em;background:var(--bg-panel-2);padding:.1em .4em;border-radius:5px;color:var(--teal);}
+
+  .callout{
+    border:1px solid var(--border);border-left:3px solid var(--blue);
+    background:var(--bg-panel);border-radius:0 10px 10px 0;
+    padding:16px 18px;margin:22px 0;font-size:.94rem;
+  }
+  .callout p:last-child{margin-bottom:0;}
+  .callout-title{
+    font-family:var(--mono);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;
+    color:var(--blue);margin-bottom:6px;display:block;
+  }
+  .callout.warn{border-left-color:var(--amber);}
+  .callout.warn .callout-title{color:var(--amber);}
+
+  /* ---------- interactive panels ---------- */
+  .panel{
+    background:var(--bg-panel);border:1px solid var(--border);border-radius:var(--radius);
+    padding:22px 22px 24px;margin:28px 0;
+  }
+  .panel-kicker{
+    font-family:var(--mono);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--teal);
+  }
+  .panel-head h4{font-size:1.05rem;margin:6px 0 4px;}
+  .panel-head p{font-size:.88rem;margin-bottom:18px;}
+
+  .slider-row{display:grid;grid-template-columns:120px 1fr 52px;align-items:center;gap:12px;margin-bottom:12px;}
+  .slider-row label{font-size:.84rem;color:var(--text-dim);}
+  .slider-row input[type="range"]{
+    -webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:999px;
+    background:var(--bg-panel-2);border:1px solid var(--border);
+  }
+  .slider-row input[type="range"]::-webkit-slider-thumb{
+    -webkit-appearance:none;width:15px;height:15px;border-radius:50%;
+    background:var(--teal);cursor:pointer;border:2px solid #05100c;
+  }
+  .slider-row input[type="range"]::-moz-range-thumb{
+    width:13px;height:13px;border-radius:50%;background:var(--teal);border:2px solid #05100c;cursor:pointer;
+  }
+  .slider-val{font-family:var(--mono);font-size:.82rem;color:var(--text-dim);text-align:right;}
+  select{
+    background:var(--bg-panel-2);color:var(--text);border:1px solid var(--border);
+    border-radius:8px;padding:7px 10px;font-family:var(--mono);font-size:.84rem;width:100%;
+  }
+
+  .calc-readout{display:flex;gap:26px;flex-wrap:wrap;margin:18px 0;padding:14px 16px;
+    background:var(--bg-panel-2);border:1px solid var(--border-soft);border-radius:10px;}
+  .readout-label{display:block;font-family:var(--mono);font-size:.7rem;color:var(--text-faint);text-transform:uppercase;letter-spacing:.04em;}
+  .readout-value{display:block;font-family:var(--mono);font-size:1.3rem;color:var(--teal);margin-top:2px;}
+
+  canvas{max-width:100%;height:auto;display:block;border-radius:10px;background:var(--bg-panel-2);border:1px solid var(--border-soft);}
+
+  .l2-layout{display:grid;grid-template-columns:1fr 1fr;gap:22px;}
+  @media (max-width:640px){.l2-layout{grid-template-columns:1fr;}}
+  svg.scatter{width:100%;height:auto;background:var(--bg-panel-2);border:1px solid var(--border-soft);border-radius:10px;}
+  .legend{display:flex;gap:16px;margin-top:10px;font-size:.8rem;color:var(--text-faint);flex-wrap:wrap;}
+  .legend span{display:inline-flex;align-items:center;gap:6px;}
+  .dot{width:9px;height:9px;border-radius:50%;display:inline-block;}
+
+  .stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px;}
+  @media (max-width:640px){.stat-grid{grid-template-columns:repeat(2,1fr);}}
+  .stat-box{background:var(--bg-panel-2);border:1px solid var(--border-soft);border-radius:10px;padding:10px 12px;text-align:center;}
+  .stat-box .n{font-family:var(--mono);font-size:1.2rem;color:var(--text);}
+  .stat-box .l{font-size:.72rem;color:var(--text-faint);}
+
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    padding:10px 18px;border-radius:9px;border:1px solid var(--border);
+    background:var(--bg-panel-2);color:var(--text);font-family:var(--mono);font-size:.84rem;
+    cursor:pointer;text-decoration:none;transition:all .15s ease;
+  }
+  .btn:hover{border-color:var(--blue);color:var(--blue);}
+  .btn-primary{background:var(--teal);color:#05100c;border-color:var(--teal);font-weight:600;}
+  .btn-primary:hover{color:#05100c;opacity:.88;border-color:var(--teal);}
+  .btn-complete{background:var(--teal-dim);border-color:var(--teal);color:var(--teal);}
+  .btn-ghost{background:transparent;}
+  .btn-small{padding:6px 12px;font-size:.76rem;}
+
+  /* ---------- HPO heatmap ---------- */
+  .hpo-controls{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px;}
+  table.heat{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:.78rem;}
+  table.heat th,table.heat td{border:1px solid var(--border-soft);text-align:center;padding:8px 4px;}
+  table.heat th{color:var(--text-faint);font-weight:500;background:var(--bg-panel-2);}
+  table.heat td{cursor:pointer;color:#05100c;font-weight:600;transition:opacity .15s ease, transform .1s ease;}
+  table.heat td:hover{transform:scale(1.06);}
+  table.heat td.dimmed{opacity:.16;cursor:default;}
+  table.heat td.dimmed:hover{transform:none;}
+  table.heat td.best::after{content:" ★";}
+  .heat-scroll{overflow-x:auto;}
+  .l3-readout{display:flex;gap:22px;flex-wrap:wrap;margin-top:16px;font-size:.85rem;color:var(--text-dim);}
+  .l3-readout b{color:var(--text);font-family:var(--mono);}
+
+  /* ---------- tabs / code ---------- */
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px;}
+  .tab-btn{
+    padding:8px 14px;border-radius:8px;border:1px solid var(--border);
+    background:var(--bg-panel-2);color:var(--text-dim);font-family:var(--mono);font-size:.8rem;cursor:pointer;
+  }
+  .tab-btn.active{background:var(--blue-dim);border-color:var(--blue);color:var(--blue);}
+  .tab-panel{display:none;}
+  .tab-panel.active{display:block;}
+  .code-wrap{position:relative;}
+  pre.code-block{
+    background:#0c0e13;border:1px solid var(--border-soft);border-radius:10px;
+    padding:18px 16px;overflow-x:auto;font-family:var(--mono);font-size:.8rem;line-height:1.6;color:#c8d0dd;
+  }
+  .copy-btn{position:absolute;top:10px;right:10px;}
+
+  table.compare{width:100%;border-collapse:collapse;margin:18px 0;font-size:.86rem;}
+  table.compare th,table.compare td{border:1px solid var(--border-soft);padding:10px 12px;text-align:left;vertical-align:top;}
+  table.compare th{background:var(--bg-panel-2);font-family:var(--mono);font-size:.74rem;text-transform:uppercase;letter-spacing:.04em;color:var(--text-faint);}
+  table.compare td{color:var(--text-dim);}
+
+  /* ---------- quiz ---------- */
+  .quiz-section{margin-top:52px;padding-top:32px;border-top:1px solid var(--border-soft);}
+  .quiz-q{margin-bottom:26px;}
+  .quiz-question{font-family:var(--display);font-weight:600;color:var(--text);font-size:.98rem;margin-bottom:12px;}
+  .quiz-options{display:flex;flex-direction:column;gap:8px;}
+  .quiz-option{
+    text-align:left;padding:11px 14px;border-radius:9px;border:1px solid var(--border);
+    background:var(--bg-panel);color:var(--text-dim);font-family:var(--body);font-size:.9rem;cursor:pointer;
+  }
+  .quiz-option:hover{border-color:var(--blue);}
+  .quiz-q.answered .quiz-option{cursor:default;}
+  .quiz-q.answered .quiz-option:hover{border-color:var(--border);}
+  .quiz-option.correct{border-color:var(--teal);background:var(--teal-dim);color:var(--teal);}
+  .quiz-option.incorrect{border-color:var(--red);background:var(--red-dim);color:var(--red);}
+  .quiz-explain{font-size:.86rem;margin-top:10px;padding:10px 12px;background:var(--bg-panel-2);border-radius:8px;color:var(--text-dim);}
+
+  /* ---------- lesson footer nav ---------- */
+  .lesson-nav{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;margin-top:44px;padding-top:24px;border-top:1px solid var(--border-soft);}
+  .lesson-nav-arrows{display:flex;gap:10px;}
+
+  @media (max-width:640px){
+    .slider-row{grid-template-columns:1fr;}
+    .slider-val{text-align:left;}
+    .stat-grid{grid-template-columns:repeat(2,1fr);}
+  }
+</style>
+</head>
+<body>
+
+<div id="app"></div>
+
+<!-- ============ LESSON CONTENT TEMPLATES ============ -->
+<template id="tpl-lesson-1">
+  <h2>From one neuron to a network</h2>
+  <p>A <strong>perceptron</strong> is the smallest unit of a neural network. It takes a set of inputs, multiplies each by a learned weight, adds a bias, and passes the result through an <strong>activation function</strong>. For inputs <code>x1, x2</code>, weights <code>w1, w2</code>, and bias <code>b</code>, the neuron first computes a weighted sum:</p>
+  <p><code>z = w1·x1 + w2·x2 + b</code></p>
+  <p>Then it applies an activation function <code>f</code> to get the neuron's output: <code>a = f(z)</code>. A <strong>Multilayer Perceptron (MLP)</strong> chains many of these neurons together in layers — an input layer, one or more <strong>hidden layers</strong>, and an output layer — with every neuron in one layer connected to every neuron in the next.</p>
+
+  <h3>Why the activation function matters</h3>
+  <p>If every layer only computed weighted sums, stacking layers would be pointless: a linear function of a linear function is still linear, so a ten-layer network with no activations behaves exactly like a single layer. Nonlinear activation functions are what let an MLP approximate curved, threshold-like, and interacting relationships — exactly the kind of structure that shows up in financial data, where a momentum signal might only matter once volatility crosses some level.</p>
+
+  <ul>
+    <li><strong>Sigmoid</strong> — squashes any real number into (0, 1). Useful at an output neuron for binary classification, since the output can be read as a probability.</li>
+    <li><strong>Tanh</strong> — squashes to (-1, 1), zero-centered, often used in hidden layers.</li>
+    <li><strong>ReLU</strong> — outputs <code>max(0, z)</code>. Cheap to compute and the default choice for hidden layers in most modern networks.</li>
+  </ul>
+
+  <div class="panel">
+    <div class="panel-head">
+      <span class="panel-kicker">Try it</span>
+      <h4>Single-neuron calculator</h4>
+      <p>Drag the sliders to change the inputs, weights, and bias, and watch the weighted sum and activation output update live.</p>
+    </div>
+    <div class="calc-grid">
+      <div class="slider-row"><label for="l1-x1">Input x1</label><input type="range" id="l1-x1" min="-2" max="2" step="0.1" value="1"><span class="slider-val" id="l1-x1v">1.0</span></div>
+      <div class="slider-row"><label for="l1-x2">Input x2</label><input type="range" id="l1-x2" min="-2" max="2" step="0.1" value="0.5"><span class="slider-val" id="l1-x2v">0.5</span></div>
+      <div class="slider-row"><label for="l1-w1">Weight w1</label><input type="range" id="l1-w1" min="-2" max="2" step="0.1" value="1"><span class="slider-val" id="l1-w1v">1.0</span></div>
+      <div class="slider-row"><label for="l1-w2">Weight w2</label><input type="range" id="l1-w2" min="-2" max="2" step="0.1" value="-0.5"><span class="slider-val" id="l1-w2v">-0.5</span></div>
+      <div class="slider-row"><label for="l1-b">Bias b</label><input type="range" id="l1-b" min="-2" max="2" step="0.1" value="0"><span class="slider-val" id="l1-bv">0.0</span></div>
+      <div class="slider-row"><label for="l1-act">Activation</label><select id="l1-act"><option value="sigmoid">Sigmoid</option><option value="tanh">Tanh</option><option value="relu">ReLU</option></select><span></span></div>
+    </div>
+    <div class="calc-readout">
+      <div><span class="readout-label">Weighted sum z</span><span class="readout-value" id="l1-z">0.00</span></div>
+      <div><span class="readout-label">Activation output a</span><span class="readout-value" id="l1-out">0.00</span></div>
+    </div>
+    <canvas id="l1-canvas" width="560" height="180"></canvas>
+  </div>
+
+  <div class="callout">
+    <span class="callout-title">Key idea</span>
+    <p>Depth (more layers) gives an MLP the capacity to represent increasingly complex functions, but nonlinear activations are what actually unlock that capacity. Without them, no amount of depth helps.</p>
+  </div>
+</template>
+
+<template id="tpl-lesson-2">
+  <h2>Framing stock timing as classification</h2>
+  <p>Rather than forecasting an exact future price, a common approach is to reframe timing as <strong>binary classification</strong>: given information available today, predict whether AAPL's return over the next period will be positive (<code>label = 1</code>, "buy") or non-positive (<code>label = 0</code>, "sell / stay flat"). This sidesteps the harder problem of exact price prediction and instead asks a simpler, more actionable question.</p>
+
+  <h3>Feature engineering</h3>
+  <p>An MLP needs numerical inputs. Typical engineered features for AAPL timing include:</p>
+  <ul>
+    <li><strong>Lagged returns</strong> — 1-day, 5-day, 10-day percentage change.</li>
+    <li><strong>Momentum</strong> — the difference between short- and long-window moving averages.</li>
+    <li><strong>Volatility</strong> — rolling standard deviation of returns.</li>
+    <li><strong>Volume change</strong> — relative change in traded volume.</li>
+  </ul>
+  <p>Every feature at time <code>t</code> must be computable using only information available up to <code>t</code> — using anything from <code>t+1</code> or later ("look-ahead bias") makes backtests look far better than live trading will.</p>
+
+  <div class="callout warn">
+    <span class="callout-title">Common pitfall</span>
+    <p>Splitting data randomly into train/validation sets is tempting but dangerous for time series: nearby days share overlapping rolling-window features, so a random split leaks information across the split boundary and inflates validation accuracy. Prefer a <strong>time-ordered split</strong> or walk-forward validation.</p>
+  </div>
+
+  <h3>Architecture and loss</h3>
+  <p>A modest MLP — one or two hidden layers with ReLU activations, followed by a single sigmoid output neuron — is usually enough for a tabular feature set like this. It's trained with <strong>binary cross-entropy loss</strong>, which penalizes confident, wrong probability predictions more heavily than a plain mean-squared error would.</p>
+
+  <div class="panel">
+    <div class="panel-head">
+      <span class="panel-kicker">Try it</span>
+      <h4>Decision-boundary explorer</h4>
+      <p>Each point is a trading day plotted by two engineered features. Teal points are days the market moved up next (label = 1); red points moved down (label = 0). Adjust the boundary line and watch accuracy and the confusion matrix update.</p>
+    </div>
+    <div class="l2-layout">
+      <div>
+        <svg class="scatter" id="l2-svg" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
+          <line x1="20" y1="0" x2="20" y2="300" stroke="#242a33" stroke-width="1"/>
+          <line x1="0" y1="280" x2="300" y2="280" stroke="#242a33" stroke-width="1"/>
+          <g id="l2-points"></g>
+          <line id="l2-boundary" x1="0" y1="0" x2="0" y2="0" stroke="#f2b632" stroke-width="2" stroke-dasharray="6 4"/>
+        </svg>
+        <div class="legend">
+          <span><span class="dot" style="background:#17d9a3"></span>Up next period (buy)</span>
+          <span><span class="dot" style="background:#ff5d5d"></span>Down next period (sell)</span>
+          <span><span class="dot" style="background:#f2b632"></span>Decision boundary</span>
+        </div>
+      </div>
+      <div>
+        <div class="slider-row"><label for="l2-slope">Slope</label><input type="range" id="l2-slope" min="-3" max="3" step="0.1" value="0"><span class="slider-val" id="l2-slopev">0.0</span></div>
+        <div class="slider-row"><label for="l2-intercept">Intercept</label><input type="range" id="l2-intercept" min="-3" max="3" step="0.1" value="0"><span class="slider-val" id="l2-interceptv">0.0</span></div>
+        <button class="btn btn-small" id="l2-autofit" type="button">Auto-fit boundary</button>
+        <div class="stat-grid">
+          <div class="stat-box"><div class="n" id="l2-acc">–</div><div class="l">Accuracy</div></div>
+          <div class="stat-box"><div class="n" id="l2-tp">–</div><div class="l">True Positive</div></div>
+          <div class="stat-box"><div class="n" id="l2-fp">–</div><div class="l">False Positive</div></div>
+          <div class="stat-box"><div class="n" id="l2-tn">–</div><div class="l">True Negative</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <p>Notice that a single straight line can only separate this toy data so well — a real MLP's hidden layers let it bend that boundary into curves and pockets, which is why it can outperform a plain linear classifier on messy financial features.</p>
+</template>
+
+<template id="tpl-lesson-3">
+  <h2>Parameters vs. hyperparameters</h2>
+  <p>A network's <strong>parameters</strong> — weights and biases — are learned automatically by gradient descent. Its <strong>hyperparameters</strong> — learning rate, number of hidden layers, units per layer, batch size, dropout rate — are chosen <em>before</em> training and control how learning happens. Picking them well can be the difference between a model that generalizes and one that memorizes noise.</p>
+
+  <h3>Search strategies</h3>
+  <ul>
+    <li><strong>Grid search</strong> tries every combination on a fixed grid of values. It's exhaustive and easy to reason about, but the number of combinations explodes as you add hyperparameters, and it spends equal effort on dimensions that barely matter.</li>
+    <li><strong>Random search</strong> samples configurations at random from each hyperparameter's range. Because usually only a few hyperparameters strongly affect performance, random sampling tends to explore those important dimensions more densely than a grid does, for the same compute budget.</li>
+    <li><strong>Bayesian optimization</strong> fits a probabilistic surrogate model over past trial results and uses it to choose the next configuration most likely to improve on the best one seen so far — spending trials more intelligently when each training run is expensive.</li>
+  </ul>
+
+  <div class="callout warn">
+    <span class="callout-title">Validation matters here too</span>
+    <p>Whatever search strategy you use, the validation scores driving it must come from a time-respecting split — such as walk-forward or rolling-window validation — or the "best" hyperparameters found will simply be the ones that most successfully exploited leaked future information.</p>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head">
+      <span class="panel-kicker">Try it</span>
+      <h4>Learning rate × hidden units heatmap</h4>
+      <p>Each cell shows a simulated validation accuracy for a learning-rate / hidden-unit combination. Click a cell for details, or toggle to see how few trials a random search might use versus a full grid.</p>
+    </div>
+    <div class="hpo-controls">
+      <button class="btn btn-small" id="l3-toggle" type="button">Switch to random-search view</button>
+      <div class="l3-readout">
+        <span>Trials used: <b id="l3-trials">25</b></span>
+        <span>Best found: <b id="l3-best">–</b></span>
+      </div>
+    </div>
+    <div class="heat-scroll">
+      <div id="l3-heatmap-wrap"></div>
+    </div>
+    <p id="l3-detail" style="margin-top:14px;font-size:.86rem;color:var(--text-dim);">Click any cell to see its configuration.</p>
+  </div>
+</template>
+
+<template id="tpl-lesson-4">
+  <h2>Automating the search with Keras Tuner</h2>
+  <p><a href="https://keras.io/keras_tuner/" target="_blank" rel="noopener">Keras Tuner</a> implements the search strategies from the previous lesson as a small, reusable API. You describe your model as a function of a <code>HyperParameters</code> object, then hand that function to a tuner class that runs the search for you.</p>
+
+  <div class="panel">
+    <div class="panel-head">
+      <span class="panel-kicker">Reference</span>
+      <h4>build_model(hp)</h4>
+      <p>Every tuner below shares this same model-building function — only the search algorithm changes.</p>
+    </div>
+    <div class="code-wrap">
+      <button class="btn btn-small copy-btn" data-copy-target="l4-code-build" type="button">Copy</button>
+      <pre class="code-block"><code id="l4-code-build"></code></pre>
+    </div>
+  </div>
+
+  <h3>Choosing a tuner</h3>
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="random" type="button">RandomSearch</button>
+    <button class="tab-btn" data-tab="hyperband" type="button">Hyperband</button>
+    <button class="tab-btn" data-tab="bayes" type="button">BayesianOptimization</button>
+  </div>
+
+  <div class="tab-panel active" data-panel="random">
+    <p>Samples <code>max_trials</code> configurations uniformly at random. A solid, low-complexity baseline when the search space is small or you just need a quick first pass.</p>
+    <div class="code-wrap">
+      <button class="btn btn-small copy-btn" data-copy-target="l4-code-random" type="button">Copy</button>
+      <pre class="code-block"><code id="l4-code-random"></code></pre>
+    </div>
+  </div>
+
+  <div class="tab-panel" data-panel="hyperband">
+    <p>Runs many configurations for just a few epochs, then uses successive halving to allocate more epochs only to the most promising ones — killing weak trials early. Efficient when training is expensive and the space is large.</p>
+    <div class="code-wrap">
+      <button class="btn btn-small copy-btn" data-copy-target="l4-code-hyperband" type="button">Copy</button>
+      <pre class="code-block"><code id="l4-code-hyperband"></code></pre>
+    </div>
+  </div>
+
+  <div class="tab-panel" data-panel="bayes">
+    <p>Fits a surrogate model over past trials to choose the next most promising configuration. Sample-efficient — a good fit when you can only afford a small number of trials.</p>
+    <div class="code-wrap">
+      <button class="btn btn-small copy-btn" data-copy-target="l4-code-bayes" type="button">Copy</button>
+      <pre class="code-block"><code id="l4-code-bayes"></code></pre>
+    </div>
+  </div>
+
+  <h3>Retrieving and retraining the best model</h3>
+  <div class="code-wrap">
+    <button class="btn btn-small copy-btn" data-copy-target="l4-code-best" type="button">Copy</button>
+    <pre class="code-block"><code id="l4-code-best"></code></pre>
+  </div>
+  <p>Search trials are often trained with a reduced epoch budget to save compute, so the winning hyperparameters are typically refit from scratch on the full training set before final evaluation on an untouched, time-ordered test period.</p>
+
+  <table class="compare">
+    <thead><tr><th>Tuner</th><th>Search strategy</th><th>Best for</th></tr></thead>
+    <tbody>
+      <tr><td>RandomSearch</td><td>Uniform random sampling</td><td>Small–medium spaces, quick baselines</td></tr>
+      <tr><td>Hyperband</td><td>Successive halving with early stopping</td><td>Large spaces, expensive training, limited compute</td></tr>
+      <tr><td>BayesianOptimization</td><td>Surrogate-model-guided sampling</td><td>Very few affordable trials, expensive models</td></tr>
+    </tbody>
+  </table>
+</template>
+
+<script>
+(function(){
+  "use strict";
+  var app = document.getElementById('app');
+  var STORAGE_KEY = 'dlf-m1-progress';
+
+  function getProgress(){
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; }
+    catch(e){ return {}; }
+  }
+  function setProgress(id, val){
+    var p = getProgress();
+    p[id] = val;
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(p)); } catch(e){}
+  }
+  function el(id){ return document.getElementById(id); }
+
+  /* ---------------- lesson metadata + quizzes ---------------- */
+  var LESSONS = [
+    {
+      id:1, pill:'Foundations',
+      title:'Multilayer Perceptrons (MLPs)',
+      keywords:'Neurons · Weights · Activation Functions',
+      blurb:'Build a single perceptron from scratch, then stack layers into a network that can learn nonlinear patterns in financial data.',
+      init: initLesson1,
+      quiz:[
+        {q:'Which activation function squashes its input to a value strictly between 0 and 1, making it a natural choice for a binary-classification output neuron?',
+         options:['Sigmoid','ReLU','Linear','Tanh'], correct:0,
+         explain:"Sigmoid maps any real number to the range (0, 1), which can be read directly as a probability of the 'buy' class."},
+        {q:'If every layer in a network used only linear activations, stacking more layers would…',
+         options:['Make the network strictly more powerful','Still collapse to an equivalent single linear layer','Always overfit the training data','Only affect the bias term'], correct:1,
+         explain:'A composition of linear functions is itself linear, so without nonlinear activations, depth adds no representational power.'},
+        {q:'In a stock-timing MLP, nonlinearity mainly helps the model to…',
+         options:['Train faster on a GPU','Capture interaction and threshold effects between indicators','Reduce the number of features needed','Guarantee positive returns'], correct:1,
+         explain:"Real market relationships are rarely additive; nonlinear activations let the network combine indicators in threshold- and interaction-like ways that linear models can't."}
+      ]
+    },
+    {
+      id:2, pill:'Application',
+      title:'MLP for Classification: Timing AAPL Stock',
+      keywords:'Feature Engineering · Binary Labels · Walk-Forward Validation',
+      blurb:'Turn AAPL price history into engineered features and binary buy/sell labels, then train an MLP classifier to time entries.',
+      init: initLesson2,
+      quiz:[
+        {q:'Why is a purely random train/validation split risky for a stock-timing model?',
+         options:['It is not risky — financial data is i.i.d.','It can leak information across overlapping time windows, inflating validation accuracy','It uses too little data','It always underfits'], correct:1,
+         explain:'Consecutive days share overlapping indicator windows, so shuffling randomly lets the model effectively peek at information temporally close to the validation points.'},
+        {q:'On a roughly balanced but noisy label set, why look beyond raw accuracy?',
+         options:['Accuracy is always sufficient','Precision, recall, and the confusion matrix reveal whether the model is systematically biased toward one class','Accuracy cannot be computed for classifiers','Recall is only for regression'], correct:1,
+         explain:"A model that always predicts 'buy' can still score high accuracy if the label is imbalanced; precision and recall expose that failure mode."},
+        {q:'Which validation approach respects the time-ordering of price data?',
+         options:['Standard k-fold cross-validation with random shuffling','Walk-forward validation, training on past windows and testing on the following period','Leave-one-out cross-validation on shuffled rows','Bootstrapping the entire dataset at once'], correct:1,
+         explain:'Walk-forward validation always tests on data that comes after the training window, matching how the model would actually be deployed.'}
+      ]
+    },
+    {
+      id:3, pill:'Model Selection',
+      title:'Hyperparameter Optimization (HPO)',
+      keywords:'Grid Search · Random Search · Bayesian Optimization',
+      blurb:'Compare systematic and probabilistic strategies for choosing learning rate, layer width, and regularization.',
+      init: initLesson3,
+      quiz:[
+        {q:'Given a fixed compute budget, why does random search often outperform grid search in higher-dimensional hyperparameter spaces?',
+         options:['Random search always tries more combinations','Only a few hyperparameters usually matter much, so random sampling explores those dimensions more densely','Grid search cannot be parallelized','Random search does not require a validation set'], correct:1,
+         explain:"When only a handful of hyperparameters actually matter, grid search wastes trials varying unimportant ones, while random search's independent sampling covers the important dimensions more densely for the same budget."},
+        {q:'Which of these is a hyperparameter rather than a learned parameter?',
+         options:['A specific weight connecting two neurons','The bias term of an output neuron','The number of hidden units in a layer','The values in the weight matrix after training'], correct:2,
+         explain:'The number of hidden units is chosen before training and controls model capacity; weights and biases are learned by gradient descent.'},
+        {q:'Why is standard k-fold cross-validation generally inappropriate for financial time series?',
+         options:['It is too slow','Folds can mix past and future data, letting the model train on information from after the point being evaluated','It only works with linear models','It requires categorical labels'], correct:1,
+         explain:'K-fold shuffles observations across folds, which can place future data in the training set and past data in validation — the opposite of live deployment.'}
+      ]
+    },
+    {
+      id:4, pill:'Tooling',
+      title:'Hyperparameter Optimization on Keras Tuner',
+      keywords:'RandomSearch · Hyperband · BayesianOptimization',
+      blurb:'Implement automated tuning in Keras Tuner and choose the right search algorithm for your compute budget.',
+      init: initLesson4,
+      quiz:[
+        {q:'What makes Hyperband more compute-efficient than plain random search over the same space?',
+         options:['It uses a smaller search space by default','It runs many configurations briefly, then reallocates epochs only to the most promising ones, killing weak trials early','It skips validation entirely','It only tunes the learning rate'], correct:1,
+         explain:'Hyperband is a bandit-based algorithm using successive halving: it starts many configurations with few epochs and progressively narrows to the best performers.'},
+        {q:'During tuner.search(...), what is validation_data used for?',
+         options:['It is the final holdout test set reported at the end','It scores each trial so the tuner can decide which configurations to keep exploring or prune','It only normalizes the input features','It replaces the training data entirely'], correct:1,
+         explain:'The validation set is the signal the tuner optimizes against when comparing configurations; a separate, untouched test set should still be held out for final evaluation.'},
+        {q:"Why refit the winning configuration from scratch rather than reusing a search trial's model object directly?",
+         options:['Keras Tuner does not save models','Search trials are often trained with a reduced budget, so refitting on the full training set usually gives a stronger final model','It is required by the sklearn API','There is no real difference — it is just convention'], correct:1,
+         explain:'Search trials are often trained with reduced epochs to save compute; refitting the winning architecture from scratch typically yields a stronger final model.'}
+      ]
+    }
+  ];
+
+  /* ---------------- router ---------------- */
+  function render(){
+    var hash = location.hash.replace('#','');
+    if(hash.indexOf('lesson-') === 0){
+      var n = parseInt(hash.split('-')[1], 10);
+      renderLesson(n);
+    } else {
+      renderOverview();
+    }
+    window.scrollTo(0,0);
+  }
+  window.addEventListener('hashchange', render);
+
+  /* ---------------- overview page ---------------- */
+  function renderOverview(){
+    var progress = getProgress();
+    var completed = LESSONS.filter(function(l){ return !!progress[l.id]; }).length;
+    var pct = Math.round((completed / LESSONS.length) * 100);
+
+    var nodesHtml = LESSONS.map(function(l, i){
+      var isLast = i === LESSONS.length - 1;
+      var done = !!progress[l.id];
+      return (
+        '<div class="net-line"><span class="net-pulse" style="animation-delay:' + (i*0.4) + 's"></span></div>' +
+        '<a class="net-node lesson-node' + (done ? ' is-complete' : '') + '" href="#lesson-' + l.id + '">' +
+          '<div class="net-dot neuron">' + (done ? '&#10003;' : String(l.id).padStart(2,'0')) + '</div>' +
+          '<div class="lesson-node-body">' +
+            '<span class="lesson-node-tag">' + l.pill + ' &middot; ' + l.keywords + '</span>' +
+            '<h3>' + l.title + '</h3>' +
+            '<p>' + l.blurb + '</p>' +
+          '</div>' +
+        '</a>'
+      );
+    }).join('');
+
+    app.innerHTML =
+      '<header class="topbar">' +
+        '<span class="brand"><span class="brand-mark">&Sigma;</span><span>Deep Learning in Finance</span></span>' +
+      '</header>' +
+      '<main class="hero">' +
+        '<p class="eyebrow">Module 01 &middot; Deep Learning in Finance</p>' +
+        '<h1>Financial Time-Series Predictability for Stock Timing with Multilayer Perceptrons</h1>' +
+        '<p class="hero-sub">Learn how a feed-forward neural network turns noisy AAPL price history into a timing signal — from a single neuron, to a trained classifier, to a properly tuned model.</p>' +
+        '<div class="progress-track"><div class="progress-fill" style="width:' + pct + '%"></div></div>' +
+        '<p class="progress-label">' + completed + ' / ' + LESSONS.length + ' lessons completed</p>' +
+      '</main>' +
+      '<section class="network">' +
+        '<div class="net-node net-endpoint"><div class="net-dot io"></div><span>Price &amp; volume history</span></div>' +
+        nodesHtml +
+        '<div class="net-line"><span class="net-pulse" style="animation-delay:1.6s"></span></div>' +
+        '<div class="net-node net-endpoint"><div class="net-dot io out"></div><span>Trade signal — long / flat</span></div>' +
+      '</section>' +
+      '<footer class="site-footer">Module 1 of the Deep Learning in Finance series &middot; progress is saved in this browser only.</footer>';
+  }
+
+  /* ---------------- lesson page ---------------- */
+  function renderLesson(n){
+    var lesson = LESSONS[n - 1];
+    if(!lesson){ location.hash = ''; return; }
+    var progress = getProgress();
+    var isComplete = !!progress[lesson.id];
+    var tpl = document.getElementById('tpl-lesson-' + lesson.id);
+    var contentHtml = tpl ? tpl.innerHTML : '';
+
+    var prevBtn = n > 1 ? '<a class="btn btn-ghost" href="#lesson-' + (n-1) + '">&larr; Previous</a>' : '<span></span>';
+    var nextBtn = n < LESSONS.length
+      ? '<a class="btn btn-ghost" href="#lesson-' + (n+1) + '">Next &rarr;</a>'
+      : '<a class="btn btn-ghost" href="#overview">Back to overview &rarr;</a>';
+
+    app.innerHTML =
+      '<header class="topbar">' +
+        '<a class="brand" href="#overview"><span class="brand-mark">&Sigma;</span><span>Deep Learning in Finance</span></a>' +
+        '<div class="topbar-progress">Lesson ' + lesson.id + ' of ' + LESSONS.length + '</div>' +
+      '</header>' +
+      '<main class="lesson-shell">' +
+        '<a class="back-link" href="#overview">&larr; Module overview</a>' +
+        '<p class="eyebrow">' + lesson.pill + '</p>' +
+        '<h1>' + lesson.title + '</h1>' +
+        '<p class="hero-sub">' + lesson.blurb + '</p>' +
+        '<div class="lesson-content">' + contentHtml + '</div>' +
+        '<section class="quiz-section">' +
+          '<h2>Check your understanding</h2>' +
+          '<div class="quiz-list">' + renderQuiz(lesson.quiz) + '</div>' +
+        '</section>' +
+        '<div class="lesson-nav">' +
+          '<button class="btn ' + (isComplete ? 'btn-complete' : 'btn-primary') + '" id="mark-complete" type="button">' + (isComplete ? 'Completed &#10003;' : 'Mark lesson complete') + '</button>' +
+          '<div class="lesson-nav-arrows">' + prevBtn + nextBtn + '</div>' +
+        '</div>' +
+      '</main>';
+
+    var completeBtn = el('mark-complete');
+    completeBtn.addEventListener('click', function(){
+      var p = getProgress();
+      var nowComplete = !p[lesson.id];
+      setProgress(lesson.id, nowComplete);
+      completeBtn.innerHTML = nowComplete ? 'Completed &#10003;' : 'Mark lesson complete';
+      completeBtn.classList.toggle('btn-complete', nowComplete);
+      completeBtn.classList.toggle('btn-primary', !nowComplete);
+    });
+
+    initQuiz(document.querySelector('.quiz-list'), lesson.quiz);
+    if(typeof lesson.init === 'function') lesson.init();
+  }
+
+  /* ---------------- quiz engine ---------------- */
+  function renderQuiz(quiz){
+    return quiz.map(function(q, qi){
+      var opts = q.options.map(function(opt, oi){
+        return '<button class="quiz-option" data-oi="' + oi + '">' + opt + '</button>';
+      }).join('');
+      return (
+        '<div class="quiz-q" data-qi="' + qi + '">' +
+          '<p class="quiz-question">' + (qi+1) + '. ' + q.q + '</p>' +
+          '<div class="quiz-options">' + opts + '</div>' +
+          '<p class="quiz-explain" hidden></p>' +
+        '</div>'
+      );
+    }).join('');
+  }
+
+  function initQuiz(container, quiz){
+    if(!container) return;
+    var blocks = container.querySelectorAll('.quiz-q');
+    blocks.forEach(function(block, qi){
+      var q = quiz[qi];
+      var explain = block.querySelector('.quiz-explain');
+      var options = block.querySelectorAll('.quiz-option');
+      options.forEach(function(btn, oi){
+        btn.addEventListener('click', function(){
+          if(block.classList.contains('answered')) return;
+          block.classList.add('answered');
+          options.forEach(function(b, i){
+            if(i === q.correct) b.classList.add('correct');
+            else if(i === oi) b.classList.add('incorrect');
+          });
+          explain.textContent = (oi === q.correct ? 'Correct — ' : 'Not quite — ') + q.explain;
+          explain.hidden = false;
+        });
+      });
+    });
+  }
+
+  /* ================= Lesson 1: neuron calculator ================= */
+  function initLesson1(){
+    var ids = ['l1-x1','l1-x2','l1-w1','l1-w2','l1-b'];
+    ids.forEach(function(id){
+      var input = el(id);
+      if(input) input.addEventListener('input', computeL1);
+    });
+    var act = el('l1-act');
+    if(act) act.addEventListener('change', computeL1);
+    computeL1();
+  }
+
+  function activate(z, kind){
+    if(kind === 'sigmoid') return 1 / (1 + Math.exp(-z));
+    if(kind === 'tanh') return Math.tanh(z);
+    if(kind === 'relu') return Math.max(0, z);
+    return z;
+  }
+
+  function computeL1(){
+    var x1 = +el('l1-x1').value, x2 = +el('l1-x2').value;
+    var w1 = +el('l1-w1').value, w2 = +el('l1-w2').value, b = +el('l1-b').value;
+    el('l1-x1v').textContent = x1.toFixed(1);
+    el('l1-x2v').textContent = x2.toFixed(1);
+    el('l1-w1v').textContent = w1.toFixed(1);
+    el('l1-w2v').textContent = w2.toFixed(1);
+    el('l1-bv').textContent = b.toFixed(1);
+
+    var z = x1*w1 + x2*w2 + b;
+    var kind = el('l1-act').value;
+    var out = activate(z, kind);
+    el('l1-z').textContent = z.toFixed(2);
+    el('l1-out').textContent = out.toFixed(3);
+    drawL1Curve(kind, z);
+  }
+
+  function drawL1Curve(kind, currentZ){
+    var canvas = el('l1-canvas');
+    if(!canvas || !canvas.getContext) return;
+    var ctx = canvas.getContext('2d');
+    var w = canvas.width, h = canvas.height;
+    ctx.clearRect(0,0,w,h);
+
+    ctx.strokeStyle = 'rgba(232,234,238,0.15)';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(0,h/2); ctx.lineTo(w,h/2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(w/2,0); ctx.lineTo(w/2,h); ctx.stroke();
+
+    function toPlotY(val){
+      if(kind === 'relu') return h - (val/6)*h;
+      if(kind === 'sigmoid') return h - val*h;
+      return h/2 - val*(h/2);
+    }
+
+    ctx.strokeStyle = '#17d9a3';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    var scale = w/12;
+    for(var i=0;i<=w;i++){
+      var zz = (i - w/2) / scale;
+      var yy = activate(zz, kind);
+      var plotY = toPlotY(yy);
+      if(i===0) ctx.moveTo(i, plotY); else ctx.lineTo(i, plotY);
+    }
+    ctx.stroke();
+
+    var mx = Math.max(0, Math.min(w, w/2 + currentZ*scale));
+    var my = toPlotY(activate(currentZ, kind));
+    my = Math.max(0, Math.min(h, my));
+    ctx.fillStyle = '#f2b632';
+    ctx.beginPath();
+    ctx.arc(mx, my, 5, 0, Math.PI*2);
+    ctx.fill();
+  }
+
+  /* ================= Lesson 2: decision boundary explorer ================= */
+  var l2Dataset = null;
+
+  function seededRandom(seed){
+    var s = seed;
+    return function(){
+      s = (s * 9301 + 49297) % 233280;
+      return s / 233280;
+    };
+  }
+
+  function buildL2Dataset(){
+    var rand = seededRandom(42);
+    var pts = [];
+    for(var i=0;i<40;i++){
+      var x = rand()*6 - 3;
+      var y = rand()*6 - 3;
+      var score = 0.9*x + 0.7*y - 0.3 + (rand()*2-1)*1.6;
+      pts.push({x:x, y:y, label: score > 0 ? 1 : 0});
+    }
+    return pts;
+  }
+
+  function l2MapX(x){ return 20 + (x+3.5)/7*260; }
+  function l2MapY(y){ return 280 - (y+3.5)/7*260; }
+
+  function initLesson2(){
+    l2Dataset = buildL2Dataset();
+    var group = el('l2-points');
+    if(group){
+      group.innerHTML = '';
+      l2Dataset.forEach(function(p){
+        var c = document.createElementNS('http://www.w3.org/2000/svg','circle');
+        c.setAttribute('cx', l2MapX(p.x));
+        c.setAttribute('cy', l2MapY(p.y));
+        c.setAttribute('r', 4);
+        c.setAttribute('fill', p.label === 1 ? '#17d9a3' : '#ff5d5d');
+        c.setAttribute('fill-opacity', '0.85');
+        group.appendChild(c);
+      });
+    }
+    ['l2-slope','l2-intercept'].forEach(function(id){
+      var input = el(id);
+      if(input) input.addEventListener('input', computeL2);
+    });
+    var autofit = el('l2-autofit');
+    if(autofit) autofit.addEventListener('click', autofitL2);
+    computeL2();
+  }
+
+  function l2Accuracy(m, c){
+    var tp=0,fp=0,tn=0,fn=0;
+    l2Dataset.forEach(function(p){
+      var pred = p.y > m*p.x + c ? 1 : 0;
+      if(pred===1 && p.label===1) tp++;
+      else if(pred===1 && p.label===0) fp++;
+      else if(pred===0 && p.label===0) tn++;
+      else fn++;
+    });
+    return {tp:tp, fp:fp, tn:tn, fn:fn, acc:(tp+tn)/l2Dataset.length};
+  }
+
+  function computeL2(){
+    if(!l2Dataset) return;
+    var m = +el('l2-slope').value, c = +el('l2-intercept').value;
+    el('l2-slopev').textContent = m.toFixed(1);
+    el('l2-interceptv').textContent = c.toFixed(1);
+    var r = l2Accuracy(m, c);
+    el('l2-acc').textContent = (r.acc*100).toFixed(1) + '%';
+    el('l2-tp').textContent = r.tp;
+    el('l2-fp').textContent = r.fp;
+    el('l2-tn').textContent = r.tn;
+    drawL2Boundary(m, c);
+  }
+
+  function drawL2Boundary(m, c){
+    var line = el('l2-boundary');
+    if(!line) return;
+    var x1 = -3.5, x2 = 3.5;
+    var y1 = m*x1 + c, y2 = m*x2 + c;
+    line.setAttribute('x1', l2MapX(x1));
+    line.setAttribute('y1', l2MapY(Math.max(-3.5, Math.min(3.5, y1))));
+    line.setAttribute('x2', l2MapX(x2));
+    line.setAttribute('y2', l2MapY(Math.max(-3.5, Math.min(3.5, y2))));
+  }
+
+  function autofitL2(){
+    var best = {acc:-1, m:0, c:0};
+    for(var m=-3; m<=3.001; m+=0.2){
+      for(var c=-3; c<=3.001; c+=0.2){
+        var r = l2Accuracy(m, c);
+        if(r.acc > best.acc){ best = {acc:r.acc, m:m, c:c}; }
+      }
+    }
+    el('l2-slope').value = best.m.toFixed(1);
+    el('l2-intercept').value = best.c.toFixed(1);
+    computeL2();
+  }
+
+  /* ================= Lesson 3: HPO heatmap ================= */
+  var L3_LR = [0.0001, 0.001, 0.01, 0.1, 0.3];
+  var L3_UNITS = [128, 64, 32, 16, 8];
+  var L3_RANDOM_SET = {0:true, 4:true, 6:true, 11:true, 13:true, 16:true, 19:true, 22:true};
+  var l3RandomMode = false;
+
+  function simAcc(lr, units){
+    var lrScore = Math.exp(-Math.pow(Math.log(lr)/Math.LN10 - Math.log(0.01)/Math.LN10, 2) * 1.1);
+    var unitScore = Math.exp(-Math.pow((units-32)/48, 2));
+    var acc = 0.5 + 0.42*lrScore*unitScore;
+    var seed = Math.abs(Math.sin(lr*1000 + units) * 10000);
+    var jitter = (seed - Math.floor(seed)) * 0.03 - 0.015;
+    acc = Math.min(0.97, Math.max(0.45, acc + jitter));
+    return acc;
+  }
+
+  function accColor(acc){
+    var t = Math.max(0, Math.min(1, (acc - 0.45) / (0.97 - 0.45)));
+    var r1=23,g1=30,b1=41;
+    var r2=242,g2=182,b2=50;
+    var r = Math.round(r1 + (r2-r1)*t);
+    var g = Math.round(g1 + (g2-g1)*t);
+    var b = Math.round(b1 + (b2-b1)*t);
+    return 'rgb(' + r + ',' + g + ',' + b + ')';
+  }
+
+  function buildL3Table(){
+    var wrap = el('l3-heatmap-wrap');
+    if(!wrap) return;
+    var cells = [];
+    var idx = 0;
+    var bestIdx = -1, bestAcc = -1;
+    L3_UNITS.forEach(function(u, ri){
+      L3_LR.forEach(function(lr, ci){
+        var acc = simAcc(lr, u);
+        cells.push({row:ri, col:ci, lr:lr, units:u, acc:acc, idx:idx});
+        if(acc > bestAcc){ bestAcc = acc; bestIdx = idx; }
+        idx++;
+      });
+    });
+
+    var html = '<table class="heat"><thead><tr><th>units \\ lr</th>';
+    L3_LR.forEach(function(lr){ html += '<th>' + lr + '</th>'; });
+    html += '</tr></thead><tbody>';
+    L3_UNITS.forEach(function(u, ri){
+      html += '<tr><th>' + u + '</th>';
+      L3_LR.forEach(function(lr, ci){
+        var cellIdx = ri*5 + ci;
+        var acc = cells[cellIdx].acc;
+        var isBest = cellIdx === bestIdx;
+        html += '<td id="l3-cell-' + cellIdx + '" data-idx="' + cellIdx + '" style="background:' + accColor(acc) + '"' +
+          (isBest ? ' class="best"' : '') + '>' + (acc*100).toFixed(1) + '</td>';
+      });
+      html += '</tr>';
+    });
+    html += '</tbody></table>';
+    wrap.innerHTML = html;
+
+    wrap.querySelectorAll('td[data-idx]').forEach(function(td){
+      td.addEventListener('click', function(){
+        var i = +td.getAttribute('data-idx');
+        if(l3RandomMode && !L3_RANDOM_SET[i]) return;
+        var cell = cells[i];
+        el('l3-detail').textContent =
+          'Learning rate ' + cell.lr + ', ' + cell.units + ' hidden units \u2192 simulated validation accuracy ' + (cell.acc*100).toFixed(1) + '%.';
+      });
+    });
+
+    el('l3-best').textContent = (bestAcc*100).toFixed(1) + '%';
+    applyL3Mode();
+  }
+
+  function applyL3Mode(){
+    var wrap = el('l3-heatmap-wrap');
+    if(!wrap) return;
+    var tds = wrap.querySelectorAll('td[data-idx]');
+    var bestAcc = -1;
+    tds.forEach(function(td){
+      var i = +td.getAttribute('data-idx');
+      var inSet = !!L3_RANDOM_SET[i];
+      td.classList.toggle('dimmed', l3RandomMode && !inSet);
+    });
+    if(l3RandomMode){
+      tds.forEach(function(td){
+        var i = +td.getAttribute('data-idx');
+        if(L3_RANDOM_SET[i]){
+          var acc = parseFloat(td.textContent) / 100;
+          if(acc > bestAcc) bestAcc = acc;
+        }
+      });
+      el('l3-trials').textContent = Object.keys(L3_RANDOM_SET).length;
+      el('l3-best').textContent = (bestAcc*100).toFixed(1) + '% (of sampled trials)';
+    } else {
+      tds.forEach(function(td){
+        var acc = parseFloat(td.textContent) / 100;
+        if(acc > bestAcc) bestAcc = acc;
+      });
+      el('l3-trials').textContent = 25;
+      el('l3-best').textContent = (bestAcc*100).toFixed(1) + '%';
+    }
+  }
+
+  function initLesson3(){
+    l3RandomMode = false;
+    buildL3Table();
+    var toggle = el('l3-toggle');
+    if(toggle){
+      toggle.addEventListener('click', function(){
+        l3RandomMode = !l3RandomMode;
+        toggle.textContent = l3RandomMode ? 'Switch to full grid-search view' : 'Switch to random-search view';
+        applyL3Mode();
+      });
+    }
+  }
+
+  /* ================= Lesson 4: Keras Tuner ================= */
+  var L4_CODE = {
+    build:
+"def build_model(hp):\n" +
+"    model = keras.Sequential()\n" +
+"    model.add(keras.layers.Input(shape=(n_features,)))\n" +
+"    for i in range(hp.Int('num_layers', 1, 3)):\n" +
+"        model.add(keras.layers.Dense(\n" +
+"            units=hp.Int(f'units_{i}', min_value=16, max_value=128, step=16),\n" +
+"            activation='relu'))\n" +
+"        model.add(keras.layers.Dropout(hp.Float('dropout', 0.0, 0.5, step=0.1)))\n" +
+"    model.add(keras.layers.Dense(1, activation='sigmoid'))\n" +
+"    model.compile(\n" +
+"        optimizer=keras.optimizers.Adam(\n" +
+"            hp.Float('lr', 1e-4, 1e-1, sampling='log')),\n" +
+"        loss='binary_crossentropy',\n" +
+"        metrics=['accuracy'])\n" +
+"    return model",
+    random:
+"tuner = kt.RandomSearch(\n" +
+"    build_model,\n" +
+"    objective='val_accuracy',\n" +
+"    max_trials=30,\n" +
+"    executions_per_trial=2,\n" +
+"    directory='tuner_dir',\n" +
+"    project_name='aapl_mlp_random')\n\n" +
+"tuner.search(\n" +
+"    X_train, y_train,\n" +
+"    epochs=40,\n" +
+"    validation_data=(X_val, y_val))",
+    hyperband:
+"tuner = kt.Hyperband(\n" +
+"    build_model,\n" +
+"    objective='val_accuracy',\n" +
+"    max_epochs=40,\n" +
+"    factor=3,\n" +
+"    directory='tuner_dir',\n" +
+"    project_name='aapl_mlp_hyperband')\n\n" +
+"tuner.search(\n" +
+"    X_train, y_train,\n" +
+"    validation_data=(X_val, y_val),\n" +
+"    callbacks=[keras.callbacks.EarlyStopping(patience=5)])",
+    bayes:
+"tuner = kt.BayesianOptimization(\n" +
+"    build_model,\n" +
+"    objective='val_accuracy',\n" +
+"    max_trials=30,\n" +
+"    num_initial_points=5,\n" +
+"    directory='tuner_dir',\n" +
+"    project_name='aapl_mlp_bayes')\n\n" +
+"tuner.search(\n" +
+"    X_train, y_train,\n" +
+"    epochs=40,\n" +
+"    validation_data=(X_val, y_val))",
+    best:
+"best_hp = tuner.get_best_hyperparameters(num_trials=1)[0]\n" +
+"model = tuner.hypermodel.build(best_hp)\n" +
+"model.fit(X_train_full, y_train_full, epochs=40)\n" +
+"test_loss, test_acc = model.evaluate(X_test, y_test)"
+  };
+
+  function initLesson4(){
+    var map = {
+      'l4-code-build': L4_CODE.build,
+      'l4-code-random': L4_CODE.random,
+      'l4-code-hyperband': L4_CODE.hyperband,
+      'l4-code-bayes': L4_CODE.bayes,
+      'l4-code-best': L4_CODE.best
+    };
+    Object.keys(map).forEach(function(id){
+      var node = el(id);
+      if(node) node.textContent = map[id];
+    });
+
+    document.querySelectorAll('.copy-btn').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var targetId = btn.getAttribute('data-copy-target');
+        var text = map[targetId] || '';
+        var done = function(){
+          var original = btn.textContent;
+          btn.textContent = 'Copied!';
+          setTimeout(function(){ btn.textContent = original; }, 1400);
+        };
+        if(navigator.clipboard && navigator.clipboard.writeText){
+          navigator.clipboard.writeText(text).then(done).catch(done);
+        } else {
+          done();
+        }
+      });
+    });
+
+    var tabBtns = document.querySelectorAll('.tab-btn');
+    tabBtns.forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var target = btn.getAttribute('data-tab');
+        tabBtns.forEach(function(b){ b.classList.toggle('active', b === btn); });
+        document.querySelectorAll('.tab-panel').forEach(function(panel){
+          panel.classList.toggle('active', panel.getAttribute('data-panel') === target);
+        });
+      });
+    });
+  }
+
+  /* ---------------- boot ---------------- */
+  render();
+})();
+</script>
+</body>
+</html>
